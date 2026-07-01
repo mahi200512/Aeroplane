@@ -1,0 +1,74 @@
+import processing.serial.*;
+
+Serial myPort;
+
+float roll = 0;
+float pitch = 0;
+float yaw = 0;
+
+void setup() {
+
+  size(900,700,P3D);
+
+  println(Serial.list());
+
+  // Change the index if needed
+  myPort = new Serial(this, Serial.list()[0],115200);
+
+  myPort.bufferUntil('\n');
+}
+
+void draw() {
+
+  background(30);
+
+  lights();
+
+  translate(width/2,height/2);
+
+  rotateZ(radians(-roll));
+  rotateX(radians(pitch));
+  rotateY(radians(yaw));
+
+  fill(180);
+
+  // Body
+  box(180,20,20);
+
+  // Wings
+  pushMatrix();
+  box(40,4,160);
+  popMatrix();
+
+  // Tail
+  pushMatrix();
+  translate(-70,0,0);
+  box(20,4,70);
+  popMatrix();
+
+  // Vertical Tail
+  pushMatrix();
+  translate(-75,-18,0);
+  box(6,40,25);
+  popMatrix();
+}
+
+void serialEvent(Serial p){
+
+  String data = p.readStringUntil('\n');
+
+  if(data!=null){
+
+    data=trim(data);
+
+    String values[] = split(data,',');
+
+    if(values.length==3){
+
+      roll=float(values[0]);
+      pitch=float(values[1]);
+      yaw=float(values[2]);
+
+    }
+  }
+}
